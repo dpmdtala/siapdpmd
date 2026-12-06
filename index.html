@@ -48,8 +48,9 @@
     .rekap-evidence a{color:#1d4ed8;text-decoration:underline;word-break:break-all}
     .rekap-signatures { display:grid; grid-template-columns:1fr 1fr; gap:35px; margin-top:30px; page-break-inside:avoid; }
     .rekap-signature { min-height:110px; text-align:center; font-size:10pt; }
-    .rekap-signature .sign-space { height:55px; }
-    @media print { .rekap-meta-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rekap-meta-item{padding:7px 8px;border-radius:0}.rekap-meta-label{font-size:8pt}.rekap-meta-value{font-size:9pt}.rekap-pegawai{margin:8px 0;padding:7px;border-radius:0}.rekap-pegawai img{width:58px;height:70px}.rekap-signatures{gap:24px;margin-top:24px}.rekap-signature .sign-space{height:48px} }
+    .rekap-signature .sign-space { height:55px; }\n    .final-kinerja-signatures { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+    .final-kinerja-signatures .rekap-signature:last-child { grid-column:1 / -1; justify-self:center; width: min(100%, 360px); text-align:center; }
+    @media print { .rekap-meta-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rekap-meta-item{padding:7px 8px;border-radius:0}.rekap-meta-label{font-size:8pt}.rekap-meta-value{font-size:9pt}.rekap-pegawai{margin:8px 0;padding:7px;border-radius:0}.rekap-pegawai img{width:58px;height:70px}.rekap-signatures{gap:24px;margin-top:24px}.rekap-signature .sign-space{height:48px}.final-kinerja-signatures{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} }
     
     /* Official Print Letterhead & Styles */
     .print-kop { display: none; }
@@ -1050,15 +1051,16 @@
       <div id="pjlp-tab-final" class="hidden space-y-6">
         <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div><h3 class="font-black text-slate-900 text-lg">Penilaian Kinerja Final Tahunan PJLP</h3><p class="text-xs text-slate-500 mt-1">Nilai akhir dihitung dari rata-rata persentase capaian kinerja bulanan berdasarkan realisasi RHK yang telah disetujui.</p></div>
+            <div><h3 class="font-black text-slate-900 text-lg">Penilaian Kinerja Final Tahunan PJLP</h3><p class="text-xs text-slate-500 mt-1">Nilai akhir dihitung dari rata-rata persentase capaian tahunan setiap RHK berdasarkan target periode kerja dan realisasi laporan yang telah disetujui.</p></div>
             <div class="flex gap-2 no-print"><select id="final-kinerja-year" onchange="renderAnnualFinalPerformance()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold"></select><button type="button" onclick="printAnnualFinalPerformance()" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 text-xs font-bold"><i class="fa-solid fa-print mr-1"></i> Cetak Penilaian Final</button></div>
           </div>
-          <div id="final-kinerja-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
           <div id="printable-final-kinerja" class="space-y-4">
             <div class="text-center hidden print:block"><h2 class="font-black text-base">PENILAIAN KINERJA FINAL TAHUNAN PJLP</h2><p class="text-xs">Dinas Pemberdayaan Masyarakat dan Desa Kabupaten Tanah Laut</p></div>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-left text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3">Bulan</th><th class="p-3 text-right">Target RHK Bulanan</th><th class="p-3 text-right">Realisasi Disetujui</th><th class="p-3 text-right">Capaian</th><th class="p-3">Predikat Bulanan</th></tr></thead><tbody id="final-kinerja-month-body"><tr><td colspan="5" class="p-4 text-center text-slate-400">Data penilaian belum tersedia.</td></tr></tbody></table></div>
-            <p class="text-[10px] text-slate-500">Metode: rata-rata aritmetika persentase capaian bulanan. Bulan tanpa target RHK tidak dinilai; bulan terjadwal dengan target tetapi tanpa realisasi disetujui dihitung 0%. Laporan Pending dan Ditolak tidak diperhitungkan.</p>
-            <section class="rekap-signatures"><div class="rekap-signature"><div class="signature-heading">Mengetahui,</div><div class="signature-role" id="final-kinerja-approver-role">Atasan / Verifikator Bidang</div><div class="sign-space"></div><div class="signature-name" id="final-kinerja-approver-name">—</div></div><div class="rekap-signature"><div class="signature-heading">Pegawai PJLP</div><div class="signature-role" id="final-kinerja-employee-role">—</div><div class="sign-space"></div><div class="signature-name" id="final-kinerja-employee-name">—</div></div></section>
+            <div id="final-kinerja-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            <div class="space-y-2"><h4 class="font-bold text-sm text-slate-800">Rekapitulasi RHK dan Capaian Tahunan</h4><div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-left text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3">Rencana Hasil Kerja (RHK)</th><th class="p-3 text-center">Bulan Kerja</th><th class="p-3 text-right">Target Bulanan</th><th class="p-3 text-right">Target Tahunan</th><th class="p-3 text-right">Realisasi Disetujui</th><th class="p-3 text-right">Capaian Tahunan</th><th class="p-3">Predikat</th></tr></thead><tbody id="final-kinerja-rhk-body"><tr><td colspan="7" class="p-4 text-center text-slate-400">Data RHK belum tersedia.</td></tr></tbody></table></div></div>
+            <div class="space-y-2"><h4 class="font-bold text-sm text-slate-800">Rincian Capaian Per Bulan</h4><div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-left text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3">Bulan</th><th class="p-3 text-right">Target RHK Bulanan</th><th class="p-3 text-right">Realisasi Disetujui</th><th class="p-3 text-right">Capaian</th><th class="p-3">Predikat Bulanan</th></tr></thead><tbody id="final-kinerja-month-body"><tr><td colspan="5" class="p-4 text-center text-slate-400">Data penilaian belum tersedia.</td></tr></tbody></table></div></div>
+            <p class="text-[10px] text-slate-500">Metode: target tahunan setiap RHK dihitung dari target bulanan dikalikan jumlah bulan pelaksanaan yang telah berjalan pada tahun penilaian. Realisasi merupakan akumulasi laporan dengan status Disetujui yang terhubung ke RHK. Persentase final merupakan rata-rata capaian tahunan setiap RHK; RHK tanpa target tidak dinilai. Laporan Pending dan Ditolak tidak diperhitungkan.</p>
+            <section class="rekap-signatures final-kinerja-signatures"><div class="rekap-signature"><div class="signature-heading">Mengetahui,</div><div class="signature-role" id="final-kinerja-approver-role">Atasan / Verifikator Bidang</div><div class="sign-space"></div><div class="signature-name" id="final-kinerja-approver-name">—</div></div><div class="rekap-signature"><div class="signature-heading">Pegawai PJLP</div><div class="signature-role" id="final-kinerja-employee-role">—</div><div class="sign-space"></div><div class="signature-name" id="final-kinerja-employee-name">—</div></div><div class="rekap-signature"><div class="signature-heading">Mengetahui,</div><div class="signature-role">Kepala Dinas Pemberdayaan Masyarakat dan Desa</div><div class="sign-space"></div><div class="signature-name">MOHAMMAD SYAHID, S.STP., M.AP.</div><div class="signature-role">Pembina Utama Muda (IV/c)</div><div class="signature-role">NIP. 19790629 200003 1 004</div></div></section>
           </div>
         </div>
       </div>
@@ -3557,6 +3559,19 @@
       const approved = (dbLaporan || []).filter(r => String(r.userId) === String(employeeId) && r.status === 'Disetujui' && String(dateKeyISO(r.tanggal)).slice(0,4) === String(year));
       const now = new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Makassar'}));
       const lastMonth = Number(year) < now.getFullYear() ? 12 : Number(year) > now.getFullYear() ? 0 : now.getMonth()+1;
+      const rhkRows = employeeRhks.map(rhk => {
+        const scheduled = getRhkScheduledMonthNumbers(rhk).filter(m => m <= lastMonth);
+        const monthlyTarget = getRhkMonthlyTargetValue(rhk);
+        const annualTarget = monthlyTarget > 0 ? monthlyTarget * scheduled.length : 0;
+        const linked = approved.filter(r => String(r.rhkId || '') === String(rhk.id));
+        const realization = linked.reduce((sum,r) => sum + Number(r.volume ?? r.realisasiQty ?? 0), 0);
+        const percent = annualTarget > 0 ? realization / annualTarget * 100 : null;
+        const rating = percent === null ? 'Belum Dinilai' : percent > 100 ? 'Di Atas Ekspektasi' : percent >= 80 ? 'Sesuai Ekspektasi' : 'Di Bawah Ekspektasi';
+        return { id:rhk.id, description:rhk.uraianHasilKerja || '—', unit:rhk.satuanTarget || '', months:scheduled.length, monthlyTarget, annualTarget, realization, percent, rating };
+      }).filter(x => x.months > 0 || x.annualTarget > 0);
+      const assessedRhks = rhkRows.filter(x => x.percent !== null);
+      const average = assessedRhks.length ? assessedRhks.reduce((sum,x)=>sum+x.percent,0)/assessedRhks.length : null;
+      const finalRating = average === null ? 'Belum Dapat Dinilai' : average > 100 ? 'Di Atas Ekspektasi' : average >= 80 ? 'Sesuai Ekspektasi' : 'Di Bawah Ekspektasi';
       const months = [];
       for (let m=1; m<=lastMonth; m++) {
         const target = employeeRhks.reduce((sum,rhk)=>sum+getRhkMonthlyTarget(rhk,m),0);
@@ -3567,9 +3582,8 @@
         const rating = percent > 100 ? 'Di Atas Ekspektasi' : percent >= 80 ? 'Sesuai Ekspektasi' : 'Di Bawah Ekspektasi';
         months.push({month:m,target,realization,percent,rating});
       }
-      const average = months.length ? months.reduce((sum,x)=>sum+x.percent,0)/months.length : null;
-      const finalRating = average === null ? 'Belum Dapat Dinilai' : average > 100 ? 'Di Atas Ekspektasi' : average >= 80 ? 'Sesuai Ekspektasi' : 'Di Bawah Ekspektasi';
-      return {months,average,finalRating,year,monthsAssessed:months.length};
+      const monthsAssessed = new Set(employeeRhks.flatMap(rhk => getRhkScheduledMonthNumbers(rhk).filter(m => m <= lastMonth))).size;
+      return {rhkRows,months,average,finalRating,year,monthsAssessed};
     }
 
     function renderAnnualFinalPerformance() {
@@ -3582,7 +3596,9 @@
       const averageLabel = result.average === null ? '—' : `${result.average.toFixed(2)}%`;
       const badgeClass = result.finalRating==='Di Atas Ekspektasi'?'bg-emerald-100 text-emerald-800':result.finalRating==='Sesuai Ekspektasi'?'bg-blue-100 text-blue-800':result.finalRating==='Di Bawah Ekspektasi'?'bg-amber-100 text-amber-800':'bg-slate-100 text-slate-700';
       const summary = document.getElementById('final-kinerja-summary');
-      if (summary) summary.innerHTML = `<div class="rounded-xl border border-slate-200 bg-slate-50 p-4"><p class="text-[10px] font-bold uppercase text-slate-500">Rata-rata capaian tahunan</p><p class="text-2xl font-black text-slate-900 mt-1">${averageLabel}</p></div><div class="rounded-xl border border-slate-200 bg-slate-50 p-4"><p class="text-[10px] font-bold uppercase text-slate-500">Bulan yang dinilai</p><p class="text-2xl font-black text-slate-900 mt-1">${result.monthsAssessed} Bulan</p></div><div class="rounded-xl border border-slate-200 bg-slate-50 p-4"><p class="text-[10px] font-bold uppercase text-slate-500">Predikat final ${year}</p><p class="mt-2"><span class="inline-block rounded-full px-3 py-1 text-xs font-extrabold ${badgeClass}">${escapeHTML(result.finalRating)}</span></p></div>`;
+      if (summary) summary.innerHTML = `<div class="rounded-xl border border-slate-200 bg-slate-50 p-4"><p class="text-[10px] font-bold uppercase text-slate-500">Rata-rata capaian RHK tahunan</p><p class="text-2xl font-black text-slate-900 mt-1">${averageLabel}</p></div><div class="rounded-xl border border-slate-200 bg-slate-50 p-4"><p class="text-[10px] font-bold uppercase text-slate-500">Bulan kerja diperhitungkan</p><p class="text-2xl font-black text-slate-900 mt-1">${result.monthsAssessed} Bulan</p></div><div class="rounded-xl border border-slate-200 bg-slate-50 p-4"><p class="text-[10px] font-bold uppercase text-slate-500">Predikat final ${year}</p><p class="mt-2"><span class="inline-block rounded-full px-3 py-1 text-xs font-extrabold ${badgeClass}">${escapeHTML(result.finalRating)}</span></p></div>`;
+      const rhkBody = document.getElementById('final-kinerja-rhk-body');
+      if (rhkBody) rhkBody.innerHTML = result.rhkRows.length ? result.rhkRows.map(x=>`<tr class="border-t border-slate-100"><td class="p-3 font-semibold">${escapeHTML(x.description)}<div class="text-[10px] text-slate-500">Satuan: ${escapeHTML(x.unit || '—')}</div></td><td class="p-3 text-center tabular-nums">${x.months} bln</td><td class="p-3 text-right tabular-nums">${formatRhkQuantity(x.monthlyTarget)}</td><td class="p-3 text-right tabular-nums font-semibold">${formatRhkQuantity(x.annualTarget)}</td><td class="p-3 text-right tabular-nums font-semibold">${formatRhkQuantity(x.realization)}</td><td class="p-3 text-right font-bold tabular-nums">${x.percent===null?'—':x.percent.toFixed(2)+'%'}</td><td class="p-3">${escapeHTML(x.rating)}</td></tr>`).join('') : '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada RHK terjadwal pada tahun ini.</td></tr>' ;
       const body = document.getElementById('final-kinerja-month-body');
       if (body) body.innerHTML = result.months.length ? result.months.map(x=>`<tr class="border-t border-slate-100"><td class="p-3 font-semibold">${RHK_MONTH_NAMES[x.month-1]}</td><td class="p-3 text-right tabular-nums">${formatRhkQuantity(x.target)}</td><td class="p-3 text-right tabular-nums">${formatRhkQuantity(x.realization)}</td><td class="p-3 text-right font-bold tabular-nums">${x.percent.toFixed(2)}%</td><td class="p-3">${escapeHTML(x.rating)}</td></tr>`).join('') : '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada target RHK terjadwal pada tahun ini.</td></tr>';
       const role = String(currentUser.bidang||'').toLowerCase().includes('sekretariat') ? 'Kepala Sub Bagian Umum dan Kepegawaian' : String(currentUser.bidang||'').toLowerCase().includes('bina pemberdayaan masyarakat') ? 'Kepala Bidang Bina Pemberdayaan Masyarakat' : String(currentUser.bidang||'').toLowerCase().includes('bina pemerintahan desa') ? 'Kepala Bidang Bina Pemerintahan Desa' : 'Kepala Bidang';
