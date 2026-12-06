@@ -971,8 +971,9 @@
             </div>
             <div class="flex items-center gap-3 no-print">
               <div class="flex items-center gap-2 flex-wrap">
-                <label class="text-[10px] font-bold text-slate-500">Dari <input type="date" id="filter-rekap-kinerja-dari" aria-label="Tanggal awal rekap kinerja" onchange="renderPjlpTables()" class="ml-1 px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></label>
-                <label class="text-[10px] font-bold text-slate-500">Sampai <input type="date" id="filter-rekap-kinerja-sampai" aria-label="Tanggal akhir rekap kinerja" onchange="renderPjlpTables()" class="ml-1 px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></label>
+                <label class="text-[10px] font-bold text-slate-500">Dari <input type="date" id="filter-rekap-kinerja-dari" aria-label="Tanggal awal rekap kinerja" class="ml-1 px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></label>
+                <label class="text-[10px] font-bold text-slate-500">Sampai <input type="date" id="filter-rekap-kinerja-sampai" aria-label="Tanggal akhir rekap kinerja" class="ml-1 px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></label>
+                <button type="button" onclick="applyKinerjaDateRangeFilter()" class="px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-2"><i class="fa-solid fa-filter"></i><span>Terapkan</span></button>
               </div><select id="rekap-bulan-kinerja-select" onchange="renderPjlpTables()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
                 <option value="">Bulan berjalan</option>
               </select>
@@ -2908,8 +2909,22 @@
       const selected = document.getElementById(inputId)?.value || '';
       return selected ? rows.filter(row => dateKeyISO(row.tanggal) === selected) : rows;
     }
+    // Rentang tanggal baru hanya digunakan setelah pegawai menekan tombol Terapkan.
+    let appliedKinerjaDateRange = null;
     function getKinerjaDateRange() {
-      return { from: document.getElementById('filter-rekap-kinerja-dari')?.value || '', to: document.getElementById('filter-rekap-kinerja-sampai')?.value || '' };
+      if (appliedKinerjaDateRange) return { from: appliedKinerjaDateRange.from || '', to: appliedKinerjaDateRange.to || '' };
+      return { from: '', to: '' };
+    }
+    function applyKinerjaDateRangeFilter() {
+      const from = document.getElementById('filter-rekap-kinerja-dari')?.value || '';
+      const to = document.getElementById('filter-rekap-kinerja-sampai')?.value || '';
+      if (from && to && from > to) {
+        notify('Rentang tanggal tidak valid. Tanggal Dari tidak boleh melewati tanggal Sampai.');
+        return;
+      }
+      appliedKinerjaDateRange = { from, to };
+      renderPjlpTables();
+      notify('Filter rekap kinerja berhasil diterapkan.');
     }
     function applyKinerjaDateRange(rows) {
       const {from,to} = getKinerjaDateRange();
