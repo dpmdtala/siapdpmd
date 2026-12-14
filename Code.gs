@@ -724,7 +724,7 @@ function updateAttendanceTime_(user, p) {
     const today = Utilities.formatDate(now, APP.TZ, 'yyyy-MM-dd');
     const attendanceDate = normalizeDateKey_(row.tanggal);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(attendanceDate)) throw new Error('Tanggal pada data presensi tidak valid.');
-    const earliest = Utilities.formatDate(new Date(Date.UTC(Number(today.slice(0,4)), Number(today.slice(5,7)) - 2, 1, 12)), APP.TZ, 'yyyy-MM').slice(0,7);
+    const earliest = Utilities.formatDate(new Date(Date.UTC(Number(today.slice(0,4)), Number(today.slice(5,7)) - 3, 1, 12)), APP.TZ, 'yyyy-MM').slice(0,7);
     const minDate = earliest < today.slice(0,7) ? earliest + '-01' : today.slice(0,7) + '-01';
     if (attendanceDate < minDate || attendanceDate > today) throw new Error('Edit presensi hanya tersedia untuk bulan lalu dan bulan berjalan sampai hari ini.');
     const newDate = String(p.tanggal || attendanceDate).trim();
@@ -770,7 +770,7 @@ function saveAttendance_(user, p) {
   if (!isDpmDWorkdayKey_(attendanceDate)) throw new Error('Presensi tidak dapat dicatat pada hari Sabtu, Minggu, hari libur nasional, atau cuti bersama.');
   if (attendanceDate > today) throw new Error('Tanggal presensi tidak boleh melewati hari ini.');
   if (attendanceDateOpen) {
-    const previousMonth = Utilities.formatDate(new Date(Date.UTC(Number(today.slice(0,4)), Number(today.slice(5,7)) - 2, 1, 12)), APP.TZ, 'yyyy-MM');
+    const previousMonth = Utilities.formatDate(new Date(Date.UTC(Number(today.slice(0,4)), Number(today.slice(5,7)) - 3, 1, 12)), APP.TZ, 'yyyy-MM');
     const minDate = (previousMonth < today.slice(0,7) ? previousMonth : today.slice(0,7)) + '-01';
     if (attendanceDate < minDate) throw new Error('Presensi manual hanya dapat diisi mulai bulan lalu.');
   } else if (attendanceDate !== today) {
@@ -871,14 +871,14 @@ function getAttendancePolicy_(date, sesi) {
   const start = 8 * 3600;
   const end = day === 5 ? 11 * 3600 + 30 * 60 : 16 * 3600 + 30 * 60;
   if (sesi === 'Masuk') {
-    if (nowSeconds < start - 1800) return {allowed:false, message:'Presensi masuk dibuka pukul 07:30 WITA.'};
+    if (nowSeconds < 7 * 3600) return {allowed:false, message:'Presensi masuk dibuka pukul 07:00 WITA.'};
     if (nowSeconds > end) return {allowed:false, message:'Batas presensi masuk hari ini telah lewat.'};
     return {allowed:true, lateBySeconds:Math.max(0, nowSeconds - start)};
   }
   if (sesi === 'Pulang') {
     if (nowSeconds < end) return {allowed:false, message:'Presensi pulang belum dibuka.'};
-    const pulangDeadline = day === 5 ? 19 * 3600 : end + 7200;
-    if (nowSeconds > pulangDeadline) return {allowed:false, message: day === 5 ? 'Batas presensi pulang hari Jumat telah berakhir pukul 19:00 WITA.' : 'Batas presensi pulang telah berakhir.'};
+    const pulangDeadline = 20 * 3600;
+    if (nowSeconds > pulangDeadline) return {allowed:false, message:'Batas presensi pulang telah berakhir pukul 20:00 WITA.'};
     return {allowed:true, lateBySeconds:0};
   }
   return {allowed:false, message:'Sesi presensi tidak valid.'};
