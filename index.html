@@ -3459,6 +3459,32 @@
           const safe = v => escapeHTML(v || '—');
           const profile = `<section class="rekap-pegawai"><div class="rekap-pegawai-details"><div><b>Nama Pegawai:</b> ${safe(currentUser.nama)}</div><div><b>NIK:</b> ${safe(currentUser.nik)}</div><div><b>Bidang/Sub Bagian Kerja:</b> ${safe(currentUser.bidang)}</div><div><b>Tugas / Jabatan Kontrak:</b> ${safe(currentUser.jabatan)}</div><div><b>Tahun Penilaian:</b> ${safe(document.getElementById('final-kinerja-year')?.value || new Date().getFullYear())}</div></div></section>`;
           clone.insertAdjacentHTML('afterbegin', profile);
+
+          // Ringkasan nilai pada hasil cetak disajikan sebagai tabel, bukan tiga kartu.
+          const summary = clone.querySelector('#final-kinerja-summary');
+          if (summary) {
+            const rows = [...summary.children].map(card => {
+              const label = card.querySelector('p:first-child')?.textContent?.trim() || '';
+              const value = card.querySelector('p:nth-child(2)')?.textContent?.trim()
+                || card.querySelector('p span')?.textContent?.trim() || '';
+              return [label, value];
+            }).filter(row => row[0]);
+            const table = document.createElement('table');
+            table.className = 'final-kinerja-summary-table';
+            table.style.cssText = 'width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:9pt';
+            table.innerHTML = '<thead><tr><th colspan="2" style="text-align:left;border:1px solid #777;padding:7px;background:#f1f5f9">RINGKASAN PENILAIAN KINERJA TAHUNAN</th></tr></thead><tbody>' +
+              rows.map(([label,value]) => `<tr><th style="width:58%;text-align:left;border:1px solid #777;padding:7px">${safe(label)}</th><td style="border:1px solid #777;padding:7px;font-weight:bold">${safe(value)}</td></tr>`).join('') +
+              '</tbody>';
+            summary.replaceWith(table);
+          }
+
+          // Tanda tangan Kepala Dinas ditempatkan di tengah kertas, di bawah dua kolom tanda tangan lainnya.
+          const signatures = clone.querySelector('.final-kinerja-signatures');
+          if (signatures) {
+            signatures.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:18mm 12mm;margin-top:12mm;page-break-inside:avoid;break-inside:avoid';
+            const headSignature = signatures.children[2];
+            if (headSignature) headSignature.style.cssText = 'grid-column:1 / -1;width:100%;max-width:320px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:stretch';
+          }
         }
         if (elementId === 'printable-laporan-container' && currentUser) {
           const u = currentUser;
@@ -3718,11 +3744,11 @@
         const input = document.getElementById('absen-tanggal');
         const today = getTodayWitaKey();
         const selected = input ? input.value : today;
-        const min = today.slice(0,7) + '-01';
+        const min = getManualAttendanceMinDate();
         const invalid = !selected || selected < min || selected > today;
         const submit = document.getElementById('btn-submit-absen');
-        if (submit) { submit.disabled = invalid; submit.classList.toggle('opacity-50', invalid); submit.classList.toggle('cursor-not-allowed', invalid); const span=submit.querySelector('span'); if (span) span.textContent = invalid ? 'Pilih tanggal bulan berjalan' : 'Simpan Presensi Manual'; }
-        if (invalid && showMessage) notify('Pilih tanggal pada bulan berjalan dan tidak boleh melewati hari ini.');
+        if (submit) { submit.disabled = invalid; submit.classList.toggle('opacity-50', invalid); submit.classList.toggle('cursor-not-allowed', invalid); const span=submit.querySelector('span'); if (span) span.textContent = invalid ? 'Pilih tanggal dalam dua bulan terakhir' : 'Simpan Presensi Manual'; }
+        if (invalid && showMessage) notify('Pilih tanggal dalam dua bulan terakhir hingga hari ini. Tanggal mendatang tidak diperbolehkan.');
         return !invalid;
       }
       const sesi = document.querySelector('input[name="absen-sesi"]:checked')?.value || 'Masuk';
@@ -3842,7 +3868,7 @@
       const todayLocalKey = getTodayWitaKey();
       const attendanceDate = attendanceDateOpen ? (document.getElementById('absen-tanggal')?.value || todayLocalKey) : todayLocalKey;
       const alreadyRecorded = (dbAbsensi || []).some(a => String(a.userId) === String(currentUser?.id) && dateKeyISO(a.tanggal) === attendanceDate && String(a.sesi || '').toLowerCase() === sesi.toLowerCase());
-      if (alreadyRecorded) { notify(`Presensi ${sesi} tanggal ${formatDateDisplay(attendanceDate)} sudah tersimpan dan tidak dapat ditimpa. Jika perlu koreksi, gunakan Edit Tanggal/Jam pada Riwayat Kehadiran saat Presensi Manual dibuka.`); return; }
+      if (alreadyRecorded) { notify(`Presensi ${sesi} tanggal ${formatDateDisplay(attendanceDate)} sudah tercatat dan tidak dapat ditimpa. Pilih sesi yang belum tercatat (Masuk atau Pulang).`); return; }
       if (!attendanceDateOpen) {
         if (!lastGpsPosition || !locationVerified || !lastGpsPosition.capturedAt || Date.now() - lastGpsPosition.capturedAt > 120000) {
           const gpsReady = await checkUserLocation({silent:false});
@@ -3977,7 +4003,7 @@
       input.max = today;
       if (reportDateOpen) {
         input.removeAttribute('min');
-        if (help) help.innerHTML = '<i class="fa-regular fa-calendar-check mr-1"></i>Tanggal terbuka: pilih tanggal sebelumnya hingga hari ini. Tanggal mendatang tidak diperbolehkan.';
+        if (help) help.innerHTML = '<i class="fa-regular fa-calendar-check mr-1"></i>Tanggal terbuka: pilih tanggal hingga dua bulan sebelumnya sampai hari ini. Presensi Masuk/Pulang yang sudah tercatat tidak dapat ditimpa.';
       } else {
         input.min = today;
         input.max = today;
@@ -4065,7 +4091,7 @@
         if (attendanceDateOpen) {
           card.className = 'p-3.5 rounded-2xl text-xs font-bold border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-amber-50 text-amber-900 border-amber-200 w-full min-w-0';
           title.textContent = 'Mode Presensi Manual Dibuka Admin';
-          desc.textContent = 'Tidak memerlukan GPS atau radius kantor. Pilih tanggal bulan lalu atau bulan berjalan dan tentukan jam presensi.';
+          desc.textContent = 'Tidak memerlukan GPS atau radius kantor. Pilih tanggal hingga dua bulan sebelumnya sampai hari ini dan tentukan jam presensi.';
         } else {
           const status = document.getElementById('absen-status')?.value || 'Hadir';
           card.className = 'p-3.5 rounded-2xl text-xs font-bold border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-sky-50 text-sky-900 border-sky-200 w-full min-w-0';
@@ -4085,7 +4111,7 @@
       if (attendanceDateOpen) {
         status.textContent = 'Presensi manual TERBUKA';
         status.className = 'text-sm font-bold text-emerald-700 mt-1';
-        if (desc) desc.textContent = 'Seluruh pegawai dapat memilih tanggal sebelumnya dalam bulan berjalan hingga hari ini. GPS, radius, dan batas jam dinonaktifkan sementara.';
+        if (desc) desc.textContent = 'Super Admin dan pegawai dapat memilih tanggal hingga dua bulan sebelumnya sampai hari ini. Hanya presensi Masuk/Pulang yang belum tercatat yang dapat diisi. GPS, radius, dan batas jam dinonaktifkan sementara.';
         button.className = 'shrink-0 px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-2';
         button.innerHTML = '<i class="fa-solid fa-lock"></i><span>KUNCI PRESENSI MANUAL</span>';
         if (icon) { icon.className='w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg'; icon.innerHTML='<i class="fa-solid fa-lock-open"></i>'; }
@@ -4103,7 +4129,7 @@
       if (!currentUser || currentUser.role !== 'SuperAdmin') { notify('Hanya Super Admin yang dapat mengubah pengaturan presensi.'); return; }
       const nextOpen = !attendanceDateOpen;
       const question = nextOpen
-        ? 'Buka presensi manual untuk seluruh pegawai? Pegawai dapat mengisi tanggal sebelumnya dalam bulan berjalan tanpa GPS dan batas jam.'
+        ? 'Buka presensi manual untuk Super Admin dan pegawai? Tanggal hingga dua bulan sebelumnya dapat dipilih. Presensi Masuk/Pulang yang sudah tercatat tetap tidak dapat ditimpa.'
         : 'Kunci presensi manual untuk seluruh pegawai? Presensi normal dengan GPS, radius kantor, dan jadwal akan diberlakukan kembali.';
       if (!confirm(question)) return;
       const button = document.getElementById('admin-attendance-date-toggle');
@@ -4113,7 +4139,7 @@
         attendanceDateOpen = result.attendanceDateOpen === true;
         applyAttendanceDatePolicy();
         renderGlobalAttendanceDatePolicy();
-        notify(attendanceDateOpen ? 'Presensi manual berhasil DIBUKA untuk seluruh pegawai.' : 'Presensi manual berhasil DIKUNCI untuk seluruh pegawai.');
+        notify(attendanceDateOpen ? 'Presensi manual berhasil DIBUKA. Pengisian tanggal hingga dua bulan sebelumnya diizinkan selama sesi presensi belum tercatat.' : 'Presensi manual berhasil DIKUNCI untuk seluruh pegawai.');
       } catch (err) {
         notify('Pengaturan presensi gagal diperbarui: ' + (err.message || err));
         renderGlobalAttendanceDatePolicy();
