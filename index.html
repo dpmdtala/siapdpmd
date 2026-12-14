@@ -459,7 +459,7 @@
               <h3 class="font-black text-slate-900 text-base"><i class="fa-solid fa-chart-line text-blue-600 mr-2"></i>Grafik & Analitik Kinerja Bulanan Anda</h3>
               <p class="text-xs text-slate-500">Ringkasan statistik kehadiran dan status verifikasi laporan harian pada bulan berjalan</p>
             </div>
-            <span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-xl border border-blue-200">Periode berjalan</span>
+            <div class="flex items-center gap-2 no-print"><label for="dashboard-performance-year" class="text-[10px] font-bold text-slate-500">Tahun</label><select id="dashboard-performance-year" onchange="renderPjlpTables()" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold bg-white"><option value="2026">2026</option><option value="2027">2027</option></select></div>
           </div>
 
           <div class="grid md:grid-cols-2 gap-6 items-center">
@@ -486,6 +486,11 @@
                 <p id="chart-approved-count" class="text-xl font-black mt-0.5">0 Laporan</p>
               </div>
             </div>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-xs font-extrabold text-slate-800">Tren laporan kinerja Januari–Desember</h4><span id="dashboard-annual-total" class="text-[10px] font-bold text-slate-500">0 laporan</span></div>
+            <div id="monthly-performance-bars" class="w-full min-h-[150px]" aria-label="Grafik garis kinerja bulanan"></div>
+            <div class="overflow-x-auto"><table class="w-full text-[10px] text-left"><thead class="text-slate-500 border-b"><tr><th class="py-2 pr-3">Bulan</th><th class="py-2 px-2 text-right">Laporan</th><th class="py-2 px-2 text-right">Disetujui</th><th class="py-2 pl-2 text-right">Capaian</th></tr></thead><tbody id="dashboard-annual-monthly-summary" class="divide-y divide-slate-100"></tbody></table></div>
           </div>
         </div>
 
@@ -723,7 +728,7 @@
       <div id="pjlp-tab-rhk" class="hidden space-y-6">
         <div class="grid lg:grid-cols-12 gap-6">
           <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-            <div><h3 class="font-bold text-slate-900">Tambah Rencana Hasil Kerja</h3><p class="text-xs text-slate-500">RHK langsung aktif setelah disimpan.</p></div>
+            <div><h3 class="font-bold text-slate-900">Tambah Rencana Hasil Kerja</h3><p class="text-xs text-slate-500">RHK langsung aktif setelah disimpan.</p><label class="block text-xs font-bold mt-3">Tahun RHK<select id="rhk-year-select" onchange="renderRhkPanel()" class="block mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white"></select></label></div>
             <form onsubmit="handleSaveRhk(event)" class="space-y-3">
               <div><label class="block text-xs font-bold mb-1">Uraian Hasil Kerja *</label><textarea id="rhk-uraian" rows="3" maxlength="500" required class="w-full rounded-xl border border-slate-300 p-3 text-sm" placeholder="Tuliskan hasil kerja yang direncanakan"></textarea></div>
               <div class="grid grid-cols-2 gap-2 items-end"><div><label class="block text-xs font-bold mb-1">Target Bulanan *</label><input id="rhk-target" type="number" min="0.01" step="any" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" placeholder="Contoh: 3"></div><div><label class="block text-xs font-bold mb-1">Satuan Target *</label><input id="rhk-satuan" maxlength="80" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" placeholder="Contoh: Dokumen"></div></div><p class="text-[11px] text-slate-500 -mt-1">Target tahunan dihitung otomatis dari target bulanan dikalikan jumlah bulan pelaksanaan.</p>
@@ -1483,6 +1488,15 @@
         </div>
       </div>
 
+      <div id="admin-pjlp-monthly-reports" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div><h3 class="font-black text-slate-900 text-lg">Rekap Bulanan Seluruh Pegawai PJLP</h3><p class="text-xs text-slate-500 mt-1">Rekapitulasi kehadiran dan kinerja seluruh pegawai PJLP berdasarkan bulan yang dipilih.</p></div>
+          <div class="flex flex-wrap gap-2 items-end no-print"><label class="text-[10px] font-bold text-slate-500">Periode Bulan<select id="admin-pjlp-recap-month" onchange="renderAdminPjlpMonthlyRecap()" class="block mt-1 rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white"></select></label><button type="button" onclick="printAdminPjlpMonthlyRecap()" class="rounded-lg bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Print Rekap</button></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="rounded-xl bg-slate-50 border p-4"><p class="text-[10px] uppercase font-bold text-slate-500">Rekap Kehadiran</p><p id="admin-pjlp-attendance-total" class="text-xl font-black text-slate-900">0 Hari</p><p class="text-[10px] text-slate-500">Akumulasi hari hadir / dinas luar / izin / sakit per pegawai</p></div><div class="rounded-xl bg-slate-50 border p-4"><p class="text-[10px] uppercase font-bold text-slate-500">Rekap Kinerja</p><p id="admin-pjlp-report-total" class="text-xl font-black text-slate-900">0 Laporan</p><p class="text-[10px] text-slate-500">Jumlah laporan harian dan laporan yang disetujui</p></div></div>
+        <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3">No.</th><th class="p-3">Nama Pegawai</th><th class="p-3">Bidang / Subbagian</th><th class="p-3 text-right">Hadir</th><th class="p-3 text-right">Dinas Luar</th><th class="p-3 text-right">Izin</th><th class="p-3 text-right">Sakit</th><th class="p-3 text-right">Absen</th><th class="p-3 text-right">Masuk</th><th class="p-3 text-right">Pulang</th><th class="p-3 text-right">Laporan Kinerja</th><th class="p-3 text-right">Disetujui</th></tr></thead><tbody id="admin-pjlp-monthly-recap-body" class="divide-y divide-slate-100"><tr><td colspan="12" class="p-4 text-center text-slate-400">Memuat rekap bulanan.</td></tr></tbody></table></div>
+      </div>
+
       <div id="admin-tab-audit-panel" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
           <div><h3 class="font-black text-slate-900 text-lg">Riwayat Aktivitas Sistem</h3><p class="text-xs text-slate-500">100 aktivitas terbaru. Data dimuat hanya saat menu ini dibuka.</p></div>
@@ -1613,7 +1627,13 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Bidang / Subbagian Kerja</label>
-            <input type="text" id="edit-prof-bidang" required maxlength="150" placeholder="Masukkan bidang / subbagian kerja" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
+            <select id="edit-prof-bidang" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-blue-600 outline-none">
+              <option value="">Pilih Bidang / Subbagian Kerja</option>
+              <option value="Sekretariat">Sekretariat</option>
+              <option value="Bidang Bina Pemerintahan Desa">Bidang Bina Pemerintahan Desa</option>
+              <option value="Bidang Bina Pemberdayaan Masyarakat">Bidang Bina Pemberdayaan Masyarakat</option>
+              <option value="Bidang Bina Perencanaan, Keuangan, Aset, Evaluasi dan Data Desa">Bidang Bina Perencanaan, Keuangan, Aset, Evaluasi dan Data Desa</option>
+            </select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tugas / Jabatan Kontrak</label>
@@ -3142,13 +3162,24 @@
     function renderMonthlyPerformanceBars(reports) {
       const el = document.getElementById('monthly-performance-bars');
       if (!el) return;
-      const now = new Date();
-      const months = [];
-      for (let i=11;i>=0;i--) { const d=new Date(now.getFullYear(),now.getMonth()-i,1); months.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,label:d.toLocaleDateString('id-ID',{month:'short'}),total:0,approved:0}); }
+      const yearSelect = document.getElementById('dashboard-performance-year');
+      const currentYear=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Makassar',year:'numeric'}).format(new Date()));
+      if(yearSelect){const old=Number(yearSelect.value);yearSelect.innerHTML=[currentYear,currentYear+1].map(y=>`<option value="${y}">${y}${y===currentYear?' — Tahun Berjalan':' — Tahun Berikutnya'}</option>`).join('');yearSelect.value=[currentYear,currentYear+1].includes(old)?String(old):String(currentYear);}
+      const year = Number(yearSelect?.value || currentYear);
+      const months = Array.from({length:12},(_,i)=>({key:`${year}-${String(i+1).padStart(2,'0')}`,label:new Intl.DateTimeFormat('id-ID',{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(year,i,1))),total:0,approved:0}));
       const byKey = Object.fromEntries(months.map(m=>[m.key,m]));
       (reports||[]).forEach(r=>{const key=dateKeyISO(r.tanggal).slice(0,7);if(byKey[key]){byKey[key].total++;if(r.status==='Disetujui')byKey[key].approved++;}});
       const max=Math.max(1,...months.map(m=>m.total));
-      el.innerHTML=months.map(m=>{const h=Math.max(3,Math.round(m.total/max*92));const ah=m.total?Math.max(2,Math.round(m.approved/max*92)):0;return `<div class="flex flex-col items-center justify-end gap-1 min-w-0" title="${escapeHTML(m.label)}: ${m.total} laporan, ${m.approved} disetujui"><span class="text-[9px] font-bold text-slate-600">${m.total}</span><div class="w-full max-w-6 flex items-end justify-center h-24 bg-slate-100 rounded-t-md overflow-hidden"><div class="w-full bg-blue-600 relative" style="height:${h}px"><div class="absolute bottom-0 left-0 right-0 bg-emerald-500" style="height:${Math.min(h,ah)}px"></div></div></div><span class="text-[9px] text-slate-500">${escapeHTML(m.label)}</span></div>`;}).join('');
+      const points=months.map((m,i)=>({x:22+i* (656/11),y:112-(m.total/max)*86}));
+      const path=points.map((p,i)=>`${i?'L':'M'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const approvedPoints=months.map((m,i)=>({x:points[i].x,y:112-(m.approved/max)*86}));
+      const approvedPath=approvedPoints.map((p,i)=>`${i?'L':'M'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const svg=`<svg viewBox="0 0 700 145" role="img" aria-label="Grafik garis jumlah laporan dan laporan disetujui tahun ${year}" class="w-full h-auto"><line x1="20" y1="112" x2="680" y2="112" stroke="#cbd5e1" stroke-width="1"/><line x1="20" y1="69" x2="680" y2="69" stroke="#e2e8f0" stroke-width="1"/><line x1="20" y1="26" x2="680" y2="26" stroke="#e2e8f0" stroke-width="1"/><path d="${path}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${approvedPath}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${points.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2.8" fill="#2563eb"/>`).join('')}${approvedPoints.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2.8" fill="#059669"/>`).join('')}${months.map((m,i)=>`<text x="${points[i].x}" y="132" text-anchor="middle" font-size="9" fill="#64748b">${m.label}</text>`).join('')}</svg><div class="flex gap-4 text-[10px] text-slate-500"><span><i class="inline-block w-3 h-0.5 bg-blue-600 align-middle mr-1"></i>Total laporan</span><span><i class="inline-block w-3 h-0.5 bg-emerald-600 align-middle mr-1"></i>Disetujui</span></div>`;
+      el.innerHTML=svg;
+      const total=months.reduce((s,m)=>s+m.total,0), approved=months.reduce((s,m)=>s+m.approved,0);
+      const totalEl=document.getElementById('dashboard-annual-total'); if(totalEl) totalEl.textContent=`${total} laporan · ${approved} disetujui`;
+      const body=document.getElementById('dashboard-annual-monthly-summary');
+      if(body) body.innerHTML=months.map(m=>`<tr><td class="py-2 pr-3 font-semibold">${m.label} ${year}</td><td class="py-2 px-2 text-right tabular-nums">${m.total}</td><td class="py-2 px-2 text-right tabular-nums">${m.approved}</td><td class="py-2 pl-2 text-right tabular-nums">${m.total?Math.round(m.approved/m.total*100):0}%</td></tr>`).join('');
     }
 
     function renderPjlpTables() {
@@ -3617,7 +3648,7 @@
       const yearEl = document.getElementById('final-kinerja-year');
       const now = new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Makassar'}));
       const year = Number(yearEl?.value || now.getFullYear());
-      if (yearEl && !yearEl.options.length) yearEl.innerHTML = [now.getFullYear(),now.getFullYear()-1].map(y=>`<option value="${y}">${y}</option>`).join('');
+      if (yearEl) { const selected=Number(yearEl.value); const years=[now.getFullYear(),now.getFullYear()+1]; yearEl.innerHTML=years.map(y=>`<option value="${y}">${y}${y===years[0]?' — Tahun Berjalan':' — Tahun Berikutnya'}</option>`).join(''); yearEl.value=years.includes(selected)?String(selected):String(years[0]); }
       const result = annualPerformanceForEmployee(currentUser.id,year);
       const averageLabel = result.average === null ? '—' : `${result.average.toFixed(2)}%`;
       const badgeClass = result.finalRating==='Di Atas Ekspektasi'?'bg-emerald-100 text-emerald-800':result.finalRating==='Sesuai Ekspektasi'?'bg-blue-100 text-blue-800':result.finalRating==='Di Bawah Ekspektasi'?'bg-amber-100 text-amber-800':'bg-slate-100 text-slate-700';
@@ -3730,8 +3761,8 @@
       const day = ({Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6,Sun:7})[dayName] || 7;
       const nowSeconds = Number(parts.hour)*3600 + Number(parts.minute)*60 + Number(parts.second);
       const end = day === 5 ? 11*3600+30*60 : 16*3600+30*60;
-      const pulangDeadline = day === 5 ? 19*3600 : end+7200;
-      return {day, nowSeconds, end, pulangDeadline, isWorkday:true, openIn:8*3600-1800};
+      const pulangDeadline = 20*3600;
+      return {day, nowSeconds, end, pulangDeadline, isWorkday:true, openIn:7*3600};
     }
 
     function getCurrentWitaTimeInput() {
@@ -3754,10 +3785,10 @@
       const sesi = document.querySelector('input[name="absen-sesi"]:checked')?.value || 'Masuk';
       const sch = getLocalWorkSchedule();
       let message = '';
-      if (sesi === 'Masuk' && sch.nowSeconds < sch.openIn) message = 'Presensi masuk baru dapat diakses mulai pukul 07:30 WITA.';
+      if (sesi === 'Masuk' && sch.nowSeconds < sch.openIn) message = 'Presensi masuk baru dapat diakses mulai pukul 07:00 WITA.';
       else if (sesi === 'Masuk' && sch.nowSeconds > sch.end) message = 'Batas presensi masuk hari ini telah lewat.';
       else if (sesi === 'Pulang' && sch.nowSeconds < sch.end) message = `Presensi pulang belum dibuka. Jam pulang hari ini ${sch.day===5?'11:30':'16:30'} WITA.`;
-      else if (sesi === 'Pulang' && sch.nowSeconds > sch.pulangDeadline) message = sch.day===5 ? 'Batas presensi pulang hari Jumat telah berakhir pukul 19:00 WITA.' : 'Batas presensi pulang telah berakhir (maksimal 2 jam setelah jam pulang).';
+      else if (sesi === 'Pulang' && sch.nowSeconds > sch.pulangDeadline) message = 'Batas presensi pulang telah berakhir pukul 20:00 WITA.';
       const submit = document.getElementById('btn-submit-absen');
       if (submit) {
         submit.disabled = !!message;
@@ -4152,7 +4183,7 @@
       if (!record) { notify('Data presensi tidak ditemukan pada akun Anda.'); return; }
       const dateKey = dateKeyISO(record.tanggal);
       const today = getTodayWitaKey();
-      if (!dateKey || dateKey < getManualAttendanceMinDate() || dateKey > today) { notify('Edit tersedia untuk bulan lalu dan bulan berjalan.'); return; }
+      if (!dateKey || dateKey < getManualAttendanceMinDate() || dateKey > today) { notify('Edit tersedia untuk dua bulan terakhir hingga hari ini.'); return; }
       const idInput = document.getElementById('attendance-time-edit-id');
       const timeInput = document.getElementById('attendance-time-edit-value');
       const dateInput = document.getElementById('attendance-date-edit-value');
@@ -4175,7 +4206,7 @@
       const attendanceId = document.getElementById('attendance-time-edit-id')?.value || '';
       const jam = document.getElementById('attendance-time-edit-value')?.value || '';
       const tanggal = document.getElementById('attendance-date-edit-value')?.value || '';
-      if (tanggal < getManualAttendanceMinDate() || tanggal > getTodayWitaKey()) { notify('Tanggal hanya boleh bulan lalu atau bulan berjalan.'); return; }
+      if (tanggal < getManualAttendanceMinDate() || tanggal > getTodayWitaKey()) { notify('Tanggal hanya boleh dalam dua bulan terakhir hingga hari ini.'); return; }
       if (!attendanceId || !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(jam)) { notify('Pilih jam presensi yang valid.'); return; }
       const button = document.getElementById('attendance-time-edit-save');
       if (button) { button.disabled = true; button.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyimpan…'; }
@@ -4192,9 +4223,19 @@
       }
     }
 
+    function supportedWorkYears() {
+      const year=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Makassar',year:'numeric'}).format(new Date()));
+      return [year,year+1];
+    }
+    function selectedRhkYear() {
+      const el=document.getElementById('rhk-year-select');
+      const years=supportedWorkYears();
+      if(el){const old=el.value;el.innerHTML=years.map(y=>`<option value="${y}">${y}${y===years[0]?' — Tahun Berjalan':' — Tahun Berikutnya'}</option>`).join('');el.value=years.includes(Number(old))?String(old):String(years[0]);return el.value;}
+      return String(years[0]);
+    }
     function renderRhkPanel() {
       const list=document.getElementById('rhk-list'); if(!list)return;
-      const year=String(new Date().getFullYear());
+      const year=selectedRhkYear();
       const rows=(dbRhk||[]).filter(r=>String(r.tahun)===year&&String(r.status||'Aktif')==='Aktif');
       const count=document.getElementById('rhk-total'); if(count)count.textContent=rows.length+' RHK';
       if(!rows.length){list.innerHTML='<p class="text-sm text-slate-400">Belum ada RHK aktif untuk tahun '+year+'.</p>';populateRhkSelect();return;}
@@ -4234,14 +4275,14 @@
     }
 
     function populateRhkSelect(){
-      const el=document.getElementById('lap-rhk-id');if(!el)return;const year=String(new Date().getFullYear());const rows=(dbRhk||[]).filter(r=>String(r.tahun)===year&&String(r.status||'Aktif')==='Aktif');const prev=el.value;
+      const el=document.getElementById('lap-rhk-id');if(!el)return;const year=selectedRhkYear();const rows=(dbRhk||[]).filter(r=>String(r.tahun)===year&&String(r.status||'Aktif')==='Aktif');const prev=el.value;
       el.innerHTML='<option value="">Pilih RHK yang relevan</option>'+rows.map(r=>`<option value="${escapeHTML(r.id)}">${escapeHTML(r.uraianHasilKerja)} — Target bulanan ${escapeHTML(String(getRhkMonthlyTargetValue(r)))} ${escapeHTML(r.satuanTarget||'')}</option>`).join('');if(rows.some(r=>r.id===prev))el.value=prev;
       el.onchange=()=>{const chosen=rows.find(r=>String(r.id)===String(el.value));const hint=document.getElementById('lap-volume-unit');const outputEl=document.getElementById('lap-output');if(hint)hint.textContent=chosen?'Isi volume dalam satuan '+(chosen.satuanTarget||'sesuai RHK')+'.':'Isi jumlah sesuai satuan target RHK yang dipilih.';if(outputEl)outputEl.value=chosen?(chosen.satuanTarget||chosen.outputPekerjaan||''):'';};
       el.onchange();
     }
     async function handleSaveRhk(e){
       e.preventDefault();const btn=e.submitter||e.target.querySelector('button[type="submit"]');if(btn?.disabled)return;if(btn){btn.disabled=true;btn.textContent='Menyimpan…';}
-      try{const result=await gasCall('saveRhk',{tahun:String(new Date().getFullYear()),uraianHasilKerja:document.getElementById('rhk-uraian').value.trim(),targetBulanan:document.getElementById('rhk-target').value,satuanTarget:document.getElementById('rhk-satuan').value.trim(),waktuPelaksanaan:Array.from(document.querySelectorAll('input[name="rhk-bulan"]:checked')).map(x=>x.value).join(', ')});if(result.rhk)dbRhk=[...(dbRhk||[]),result.rhk];document.getElementById('rhk-uraian').value='';document.getElementById('rhk-target').value='';document.getElementById('rhk-satuan').value='';document.querySelectorAll('input[name="rhk-bulan"]:checked').forEach(x=>x.checked=false);renderRhkPanel();notify('RHK berhasil disimpan dan langsung aktif.');}
+      try{const result=await gasCall('saveRhk',{tahun:selectedRhkYear(),uraianHasilKerja:document.getElementById('rhk-uraian').value.trim(),targetBulanan:document.getElementById('rhk-target').value,satuanTarget:document.getElementById('rhk-satuan').value.trim(),waktuPelaksanaan:Array.from(document.querySelectorAll('input[name="rhk-bulan"]:checked')).map(x=>x.value).join(', ')});if(result.rhk)dbRhk=[...(dbRhk||[]),result.rhk];document.getElementById('rhk-uraian').value='';document.getElementById('rhk-target').value='';document.getElementById('rhk-satuan').value='';document.querySelectorAll('input[name="rhk-bulan"]:checked').forEach(x=>x.checked=false);renderRhkPanel();notify('RHK berhasil disimpan dan langsung aktif.');}
       catch(err){notify('RHK gagal disimpan: '+err.message);}finally{if(btn){btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-floppy-disk mr-2"></i>Simpan RHK';}}
     }
     const RHK_MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -4675,7 +4716,52 @@
       if (button) button.classList.toggle('cursor-not-allowed', pending === 0);
     }
 
+    function populateAdminPjlpRecapMonth() {
+      const select=document.getElementById('admin-pjlp-recap-month'); if(!select) return;
+      const previous=select.value; const keys=supportedMonthKeys();
+      select.innerHTML=keys.map(key=>{const [y,m]=key.split('-').map(Number);const label=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,1)));return `<option value="${key}">${label}</option>`;}).join('');
+      select.value=keys.includes(previous)?previous:currentMonthKey();
+    }
+    function renderAdminPjlpMonthlyRecap() {
+      if(!currentUser||currentUser.role!=='SuperAdmin') return;
+      populateAdminPjlpRecapMonth();
+      const month=document.getElementById('admin-pjlp-recap-month')?.value||currentMonthKey();
+      const staff=(dbUsers||[]).filter(u=>u.role==='PJLP'&&u.status==='Aktif').sort((a,b)=>String(a.nama||'').localeCompare(String(b.nama||''),'id'));
+      let totalAttendance=0,totalReports=0; const rows=staff.map((u,i)=>{
+        const attendance=(dbAbsensi||[]).filter(a=>String(a.userId)===String(u.id)&&dateKeyISO(a.tanggal).slice(0,7)===month);
+        const days=new Set(attendance.filter(a=>['Hadir','Dinas Luar','Izin','Sakit'].includes(String(a.status))).map(a=>dateKeyISO(a.tanggal)).filter(isDpmDWorkdayKey));
+        const countStatus=status=>new Set(attendance.filter(a=>String(a.status||'').toLowerCase()===status.toLowerCase()).map(a=>dateKeyISO(a.tanggal)).filter(isDpmDWorkdayKey)).size;
+        const hadir=countStatus('Hadir'), dinasLuar=countStatus('Dinas Luar'), izin=countStatus('Izin'), sakit=countStatus('Sakit');
+        const [yy,mm]=month.split('-').map(Number); const todayKey=getTodayWitaKey(); const lastDay=new Date(yy,mm,0).getDate(); let expected=0;
+        for(let d=1;d<=lastDay;d++){const key=`${month}-${String(d).padStart(2,'0')}`;if(key>todayKey)break;if(isDpmDWorkdayKey(key))expected++;}
+        const absen=Math.max(0,expected-days.size);
+        const masuk=attendance.filter(a=>String(a.sesi).toLowerCase()==='masuk').length;
+        const pulang=attendance.filter(a=>String(a.sesi).toLowerCase()==='pulang').length;
+        const reports=(dbLaporan||[]).filter(r=>String(r.userId)===String(u.id)&&dateKeyISO(r.tanggal).slice(0,7)===month);
+        const approved=reports.filter(r=>r.status==='Disetujui').length;
+        totalAttendance+=days.size; totalReports+=reports.length;
+        return `<tr><td class="p-3">${i+1}</td><td class="p-3 font-bold">${escapeHTML(u.nama||'—')}</td><td class="p-3">${escapeHTML(u.bidang||'—')}</td><td class="p-3 text-right">${hadir}</td><td class="p-3 text-right">${dinasLuar}</td><td class="p-3 text-right">${izin}</td><td class="p-3 text-right">${sakit}</td><td class="p-3 text-right">${absen}</td><td class="p-3 text-right">${masuk}</td><td class="p-3 text-right">${pulang}</td><td class="p-3 text-right">${reports.length}</td><td class="p-3 text-right font-bold">${approved}</td></tr>`;
+      });
+      const body=document.getElementById('admin-pjlp-monthly-recap-body'); if(body) body.innerHTML=rows.length?rows.join(''):'<tr><td colspan="12" class="p-4 text-center text-slate-400">Belum ada pegawai PJLP aktif.</td></tr>';
+      const att=document.getElementById('admin-pjlp-attendance-total'); if(att) att.textContent=`${totalAttendance} Hari-Pegawai`;
+      const rep=document.getElementById('admin-pjlp-report-total'); if(rep) rep.textContent=`${totalReports} Laporan`;
+    }
+    function printAdminPjlpMonthlyRecap() {
+      if(!currentUser||currentUser.role!=='SuperAdmin') {notify('Akses hanya untuk Super Admin.');return;}
+      renderAdminPjlpMonthlyRecap();
+      const month=document.getElementById('admin-pjlp-recap-month')?.value||currentMonthKey();
+      const label=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1)));
+      const table=document.getElementById('admin-pjlp-monthly-recap-body')?.closest('table');
+      const summary=document.getElementById('admin-pjlp-monthly-reports');
+      if(!table||!summary)return;
+      const htmlTable=table.outerHTML;
+      const popup=window.open('','_blank'); if(!popup){notify('Izinkan pop-up browser untuk mencetak rekap.');return;}
+      popup.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Rekap Bulanan PJLP ${label}</title><style>body{font:12px Arial,sans-serif;color:#111;padding:24px}h2{text-align:center;font-size:16px;margin:0 0 6px}p{text-align:center;margin:0 0 18px;font-size:12px}table{width:100%;border-collapse:collapse;font-size:9px}th,td{border:1px solid #555;padding:5px;text-align:left}th{background:#eee}td:nth-child(n+4){text-align:right}@page{size:landscape;margin:12mm}@media print{body{padding:0}}</style></head><body><h2>REKAPITULASI KEHADIRAN DAN KINERJA BULANAN PEGAWAI PJLP</h2><p>Dinas Pemberdayaan Masyarakat dan Desa Kabupaten Tanah Laut<br>Periode ${label}</p>${htmlTable}<script>window.onload=()=>window.print();<\/script></body></html>`);
+      popup.document.close();
+    }
+
     function renderAdminAbsensiTable() {
+      renderAdminPjlpMonthlyRecap();
       populateAdminMonthFilter('admin-filter-hadir-bulan');
       ensureHistoryDateFilter('admin-hadir-table-body','admin-hadir-filter-tanggal','Tanggal presensi',renderAdminAbsensiTable);
       const tbody = document.getElementById('admin-hadir-table-body');
