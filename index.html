@@ -731,10 +731,10 @@
             <div><h3 class="font-bold text-slate-900">Tambah Rencana Hasil Kerja</h3><p class="text-xs text-slate-500">RHK langsung aktif setelah disimpan.</p><label class="block text-xs font-bold mt-3">Tahun RHK<select id="rhk-year-select" onchange="renderRhkPanel()" class="block mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white"></select></label></div>
             <form onsubmit="handleSaveRhk(event)" class="space-y-3">
               <div><label class="block text-xs font-bold mb-1">Uraian Hasil Kerja *</label><textarea id="rhk-uraian" rows="3" maxlength="500" required class="w-full rounded-xl border border-slate-300 p-3 text-sm" placeholder="Tuliskan hasil kerja yang direncanakan"></textarea></div>
-              <div class="grid grid-cols-2 gap-2 items-end"><div><label class="block text-xs font-bold mb-1">Target Bulanan *</label><input id="rhk-target" type="number" min="0.01" step="any" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" placeholder="Contoh: 3"></div><div><label class="block text-xs font-bold mb-1">Satuan Target *</label><input id="rhk-satuan" maxlength="80" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" placeholder="Contoh: Dokumen"></div></div><p class="text-[11px] text-slate-500 -mt-1">Target tahunan dihitung otomatis dari target bulanan dikalikan jumlah bulan pelaksanaan.</p>
+              <div class="grid grid-cols-2 gap-2 items-end"><div><label class="block text-xs font-bold mb-1">Target Bulanan *</label><input id="rhk-target" type="number" min="0.01" step="any" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" placeholder="Contoh: 3"></div><div><label class="block text-xs font-bold mb-1">Satuan Target *</label><input id="rhk-satuan" maxlength="80" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" placeholder="Contoh: Dokumen"></div></div><p class="text-[11px] text-slate-500 -mt-1">Untuk RHK 2027, setiap entri berlaku satu bulan; rekap tahunan menjumlahkan target dari seluruh bulan.</p>
               <div>
                 <label class="block text-xs font-bold mb-2">Waktu Pelaksanaan (Bulan) *</label>
-                <div id="rhk-waktu" class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                <div id="rhk-waktu-monthly" class="hidden"><select id="rhk-month-select" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="Januari">Januari</option><option value="Februari">Februari</option><option value="Maret">Maret</option><option value="April">April</option><option value="Mei">Mei</option><option value="Juni">Juni</option><option value="Juli">Juli</option><option value="Agustus">Agustus</option><option value="September">September</option><option value="Oktober">Oktober</option><option value="November">November</option><option value="Desember">Desember</option></select><p class="text-[10px] text-slate-500 mt-1">Satu RHK dibuat untuk satu bulan. RHK bulan lain dibuat sebagai entri terpisah.</p></div><div id="rhk-waktu" class="grid grid-cols-3 sm:grid-cols-4 gap-2">
                   <label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-bulan" value="Januari" class="rounded">Januari</label>
                   <label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-bulan" value="Februari" class="rounded">Februari</label>
                   <label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-bulan" value="Maret" class="rounded">Maret</label>
@@ -747,7 +747,7 @@
                   <label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-bulan" value="Oktober" class="rounded">Oktober</label>
                   <label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-bulan" value="November" class="rounded">November</label>
                   <label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-bulan" value="Desember" class="rounded">Desember</label>
-                </div><p class="text-[10px] text-slate-500 mt-1">Pilih satu atau beberapa bulan pelaksanaan.</p></div>
+                </div><p class="text-[10px] text-slate-500 mt-1">Untuk RHK 2026, periode lama tetap dipertahankan.</p></div>
               <button type="submit" class="w-full rounded-xl bg-blue-600 text-white font-bold p-3 text-sm"><i class="fa-solid fa-floppy-disk mr-2"></i>Simpan RHK</button>
             </form>
           </div>
@@ -764,8 +764,8 @@
           <div class="flex items-center justify-between gap-3"><div><h3 class="font-bold text-lg text-slate-900">Edit Rencana Hasil Kerja</h3><p class="text-xs text-slate-500">Perubahan akan langsung tersimpan pada RHK Anda.</p></div><button type="button" onclick="closeEditRhk()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></div>
           <form id="rhk-edit-form" onsubmit="handleUpdateRhk(event)" class="space-y-3"><input type="hidden" id="rhk-edit-id">
             <div><label class="block text-xs font-bold mb-1">Uraian Hasil Kerja *</label><textarea id="rhk-edit-uraian" rows="3" maxlength="500" required class="w-full rounded-xl border border-slate-300 p-3 text-sm"></textarea></div>
-            <div class="grid grid-cols-2 gap-2 items-end"><div><label class="block text-xs font-bold mb-1">Target Bulanan *</label><input id="rhk-edit-target" type="number" min="0.01" step="any" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm"></div><div><label class="block text-xs font-bold mb-1">Satuan Target *</label><input id="rhk-edit-satuan" maxlength="80" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm"></div></div><p class="text-[11px] text-slate-500 -mt-1">Target tahunan dihitung otomatis dari target bulanan dikalikan jumlah bulan pelaksanaan.</p>
-            <div><label class="block text-xs font-bold mb-2">Waktu Pelaksanaan (Bulan) *</label><div id="rhk-edit-waktu" class="grid grid-cols-3 sm:grid-cols-4 gap-2"><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Januari" class="rounded">Januari</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Februari" class="rounded">Februari</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Maret" class="rounded">Maret</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="April" class="rounded">April</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Mei" class="rounded">Mei</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Juni" class="rounded">Juni</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Juli" class="rounded">Juli</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Agustus" class="rounded">Agustus</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="September" class="rounded">September</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Oktober" class="rounded">Oktober</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="November" class="rounded">November</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Desember" class="rounded">Desember</label></div></div>
+            <div class="grid grid-cols-2 gap-2 items-end"><div><label class="block text-xs font-bold mb-1">Target Bulanan *</label><input id="rhk-edit-target" type="number" min="0.01" step="any" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm"></div><div><label class="block text-xs font-bold mb-1">Satuan Target *</label><input id="rhk-edit-satuan" maxlength="80" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm"></div></div><p class="text-[11px] text-slate-500 -mt-1">Untuk RHK 2027, setiap entri berlaku satu bulan; rekap tahunan menjumlahkan target dari seluruh bulan.</p>
+            <div><label class="block text-xs font-bold mb-2">Periode RHK *</label><div id="rhk-edit-waktu-monthly" class="hidden"><select id="rhk-edit-month-select" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="Januari">Januari</option><option value="Februari">Februari</option><option value="Maret">Maret</option><option value="April">April</option><option value="Mei">Mei</option><option value="Juni">Juni</option><option value="Juli">Juli</option><option value="Agustus">Agustus</option><option value="September">September</option><option value="Oktober">Oktober</option><option value="November">November</option><option value="Desember">Desember</option></select><p class="text-[10px] text-slate-500 mt-1">RHK ini berlaku untuk satu bulan saja.</p></div><div id="rhk-edit-waktu" class="grid grid-cols-3 sm:grid-cols-4 gap-2"><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Januari" class="rounded">Januari</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Februari" class="rounded">Februari</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Maret" class="rounded">Maret</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="April" class="rounded">April</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Mei" class="rounded">Mei</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Juni" class="rounded">Juni</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Juli" class="rounded">Juli</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Agustus" class="rounded">Agustus</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="September" class="rounded">September</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Oktober" class="rounded">Oktober</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="November" class="rounded">November</label><label class="flex items-center gap-1.5 rounded-lg border border-slate-200 p-2 text-xs"><input type="checkbox" name="rhk-edit-bulan" value="Desember" class="rounded">Desember</label></div></div>
             <div class="flex gap-2 pt-2"><button type="button" onclick="closeEditRhk()" class="flex-1 rounded-xl border border-slate-300 text-slate-700 font-bold p-3 text-sm">Batal</button><button type="submit" class="flex-1 rounded-xl bg-blue-600 text-white font-bold p-3 text-sm"><i class="fa-solid fa-floppy-disk mr-2"></i>Simpan Perubahan</button></div>
           </form>
         </div>
@@ -805,7 +805,7 @@
                 <div>
                   <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Rencana Hasil Kerja (RHK) <span class="text-rose-500">*</span></label>
                   <select id="lap-rhk-id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"><option value="">Pilih RHK yang relevan</option></select>
-                  <p class="text-[10px] text-slate-500 mt-1">Pilih RHK terlebih dahulu sebagai acuan uraian kegiatan dan output pekerjaan hari ini.</p>
+                  <p class="text-[10px] text-slate-500 mt-1">Pilihan RHK mengikuti bulan dan tahun pada tanggal laporan.</p>
                 </div>
 
                 <div>
@@ -3761,7 +3761,7 @@
       const nowSeconds = Number(parts.hour)*3600 + Number(parts.minute)*60 + Number(parts.second);
       const end = day === 5 ? 11*3600+30*60 : 16*3600+30*60;
       const pulangDeadline = 20*3600;
-      return {day, nowSeconds, end, pulangDeadline, isWorkday:true, openIn:7*3600};
+      return {day, nowSeconds, end, pulangDeadline, isWorkday:true, openIn:6*3600};
     }
 
     function getCurrentWitaTimeInput() {
@@ -3784,7 +3784,7 @@
       const sesi = document.querySelector('input[name="absen-sesi"]:checked')?.value || 'Masuk';
       const sch = getLocalWorkSchedule();
       let message = '';
-      if (sesi === 'Masuk' && sch.nowSeconds < sch.openIn) message = 'Presensi masuk baru dapat diakses mulai pukul 07:00 WITA.';
+      if (sesi === 'Masuk' && sch.nowSeconds < sch.openIn) message = 'Presensi masuk baru dapat diakses mulai pukul 06:00 WITA.';
       else if (sesi === 'Masuk' && sch.nowSeconds > sch.end) message = 'Batas presensi masuk hari ini telah lewat.';
       else if (sesi === 'Pulang' && sch.nowSeconds < sch.end) message = `Presensi pulang belum dibuka. Jam pulang hari ini ${sch.day===5?'11:30':'16:30'} WITA.`;
       else if (sesi === 'Pulang' && sch.nowSeconds > sch.pulangDeadline) message = 'Batas presensi pulang telah berakhir pukul 20:00 WITA.';
@@ -4232,13 +4232,29 @@
       if(el){const old=el.value;el.innerHTML=years.map(y=>`<option value="${y}">${y}${y===years[0]?' — Tahun Berjalan':' — Tahun Berikutnya'}</option>`).join('');el.value=years.includes(Number(old))?String(old):String(years[0]);return el.value;}
       return String(years[0]);
     }
+    const RHK_MONTHS_UI = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    function selectedRhkMonth(){
+      const el=document.getElementById('rhk-month-select');
+      if(el && el.value) return el.value;
+      const n=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Makassar'})).getMonth();
+      return RHK_MONTHS_UI[n] || 'Januari';
+    }
+    function toggleRhkMonthlyMode(){
+      const monthly=Number(selectedRhkYear())>=2027;
+      document.getElementById('rhk-waktu-monthly')?.classList.toggle('hidden',!monthly);
+      document.getElementById('rhk-waktu')?.classList.toggle('hidden',monthly);
+      const title=document.querySelector('#pjlp-tab-rhk form label[for="rhk-waktu"]');
+      return monthly;
+    }
+
     function renderRhkPanel() {
       const list=document.getElementById('rhk-list'); if(!list)return;
       const year=selectedRhkYear();
+      toggleRhkMonthlyMode();
       const rows=(dbRhk||[]).filter(r=>String(r.tahun)===year&&String(r.status||'Aktif')==='Aktif');
       const count=document.getElementById('rhk-total'); if(count)count.textContent=rows.length+' RHK';
       if(!rows.length){list.innerHTML='<p class="text-sm text-slate-400">Belum ada RHK aktif untuk tahun '+year+'.</p>';populateRhkSelect();return;}
-      list.innerHTML=rows.map(r=>`<div class="border border-slate-200 rounded-2xl p-4 space-y-2"><div class="flex items-start justify-between gap-2"><h4 class="font-bold text-sm">${escapeHTML(r.uraianHasilKerja||'')}</h4><span class="text-[10px] rounded-full bg-emerald-50 text-emerald-700 px-2 py-1 font-bold">Aktif</span></div><div class="grid grid-cols-2 gap-2 text-xs"><div class="bg-slate-50 rounded-lg p-2"><span class="text-slate-500">Target bulanan</span><div class="font-bold">${formatRhkQuantity(getRhkMonthlyTargetValue(r))} ${escapeHTML(r.satuanTarget||'')}</div></div><div class="bg-slate-50 rounded-lg p-2"><span class="text-slate-500">Waktu pelaksanaan</span><div class="font-bold">${escapeHTML(r.waktuPelaksanaan||'')}</div></div></div><div class="flex justify-end gap-2 pt-1"><button type="button" onclick="openEditRhk('${escapeHTML(r.id)}')" class="rounded-lg border border-blue-200 bg-blue-50 text-blue-700 px-3 py-2 text-xs font-bold hover:bg-blue-100"><i class="fa-solid fa-pen-to-square mr-1"></i>Edit RHK</button><button type="button" onclick="handleDeleteRhk('${escapeHTML(r.id)}')" class="rounded-lg border border-rose-200 bg-rose-50 text-rose-700 px-3 py-2 text-xs font-bold hover:bg-rose-100"><i class="fa-solid fa-trash-can mr-1"></i>Hapus RHK</button></div></div>`).join('');
+      list.innerHTML=rows.map(r=>`<div class="border border-slate-200 rounded-2xl p-4 space-y-2"><div class="flex items-start justify-between gap-2"><h4 class="font-bold text-sm">${escapeHTML(r.uraianHasilKerja||'')}</h4><span class="text-[10px] rounded-full bg-emerald-50 text-emerald-700 px-2 py-1 font-bold">Aktif</span></div><div class="grid grid-cols-2 gap-2 text-xs"><div class="bg-slate-50 rounded-lg p-2"><span class="text-slate-500">Target bulanan</span><div class="font-bold">${formatRhkQuantity(getRhkMonthlyTargetValue(r))} ${escapeHTML(r.satuanTarget||'')}</div></div><div class="bg-slate-50 rounded-lg p-2"><span class="text-slate-500">Periode RHK</span><div class="font-bold">${escapeHTML(r.waktuPelaksanaan||'')}</div></div></div><div class="flex justify-end gap-2 pt-1"><button type="button" onclick="openEditRhk('${escapeHTML(r.id)}')" class="rounded-lg border border-blue-200 bg-blue-50 text-blue-700 px-3 py-2 text-xs font-bold hover:bg-blue-100"><i class="fa-solid fa-pen-to-square mr-1"></i>Edit RHK</button><button type="button" onclick="handleDeleteRhk('${escapeHTML(r.id)}')" class="rounded-lg border border-rose-200 bg-rose-50 text-rose-700 px-3 py-2 text-xs font-bold hover:bg-rose-100"><i class="fa-solid fa-trash-can mr-1"></i>Hapus RHK</button></div></div>`).join('');
       populateRhkSelect(); renderRhkPerformance();
     }
     function openEditRhk(rhkId){
@@ -4248,7 +4264,11 @@
       document.getElementById('rhk-edit-uraian').value=row.uraianHasilKerja||'';
       document.getElementById('rhk-edit-target').value=getRhkMonthlyTargetValue(row)||'';
       document.getElementById('rhk-edit-satuan').value=row.satuanTarget||'';
-      const selected=String(row.waktuPelaksanaan||'').split(',').map(x=>x.trim());
+      const selected=String(row.waktuPelaksanaan||'').split(',').map(x=>x.trim()).filter(Boolean);
+      const monthlyMode=Number(row.tahun)>=2027;
+      document.getElementById('rhk-edit-waktu-monthly')?.classList.toggle('hidden',!monthlyMode);
+      document.getElementById('rhk-edit-waktu')?.classList.toggle('hidden',monthlyMode);
+      const monthSelect=document.getElementById('rhk-edit-month-select');if(monthSelect)monthSelect.value=selected[0]||'Januari';
       document.querySelectorAll('input[name="rhk-edit-bulan"]').forEach(x=>x.checked=selected.includes(x.value));
       document.getElementById('rhk-edit-modal').classList.remove('hidden');
       document.body.classList.add('overflow-hidden');
@@ -4256,8 +4276,10 @@
     function closeEditRhk(){document.getElementById('rhk-edit-modal')?.classList.add('hidden');document.body.classList.remove('overflow-hidden');}
     async function handleUpdateRhk(e){
       e.preventDefault();const btn=e.submitter||e.target.querySelector('button[type="submit"]');if(btn?.disabled)return;
-      const months=Array.from(document.querySelectorAll('input[name="rhk-edit-bulan"]:checked')).map(x=>x.value);
-      if(!months.length){notify('Pilih minimal satu bulan pelaksanaan.');return;}
+      const editRow=(dbRhk||[]).find(r=>String(r.id)===String(document.getElementById('rhk-edit-id').value));
+      const monthlyMode=Number(editRow?.tahun)>=2027;
+      const months=monthlyMode?[document.getElementById('rhk-edit-month-select')?.value].filter(Boolean):Array.from(document.querySelectorAll('input[name="rhk-edit-bulan"]:checked')).map(x=>x.value);
+      if(!months.length){notify('Pilih periode RHK.');return;}
       if(btn){btn.disabled=true;btn.textContent='Menyimpan…';}
       try{const result=await gasCall('updateRhk',{rhkId:document.getElementById('rhk-edit-id').value,uraianHasilKerja:document.getElementById('rhk-edit-uraian').value.trim(),targetBulanan:document.getElementById('rhk-edit-target').value,satuanTarget:document.getElementById('rhk-edit-satuan').value.trim(),waktuPelaksanaan:months.join(', ')});if(result.rhk){dbRhk=(dbRhk||[]).map(r=>String(r.id)===String(result.rhk.id)?result.rhk:r);}renderRhkPanel();closeEditRhk();notify('RHK berhasil diperbarui.');}
       catch(err){notify('RHK gagal diperbarui: '+(err.message||err));}
@@ -4274,14 +4296,16 @@
     }
 
     function populateRhkSelect(){
-      const el=document.getElementById('lap-rhk-id');if(!el)return;const year=selectedRhkYear();const rows=(dbRhk||[]).filter(r=>String(r.tahun)===year&&String(r.status||'Aktif')==='Aktif');const prev=el.value;
+      const el=document.getElementById('lap-rhk-id');if(!el)return;const dateValue=document.getElementById('lap-tanggal')?.value||'';const year=dateValue?dateValue.slice(0,4):selectedRhkYear();const monthName=dateValue?RHK_MONTHS_UI[Number(dateValue.slice(5,7))-1]:'';const rows=(dbRhk||[]).filter(r=>String(r.tahun)===year&&String(r.status||'Aktif')==='Aktif'&&(!monthName||String(r.waktuPelaksanaan||'').split(',').map(x=>x.trim()).includes(monthName)));const prev=el.value;
       el.innerHTML='<option value="">Pilih RHK yang relevan</option>'+rows.map(r=>`<option value="${escapeHTML(r.id)}">${escapeHTML(r.uraianHasilKerja)} — Target bulanan ${escapeHTML(String(getRhkMonthlyTargetValue(r)))} ${escapeHTML(r.satuanTarget||'')}</option>`).join('');if(rows.some(r=>r.id===prev))el.value=prev;
       el.onchange=()=>{const chosen=rows.find(r=>String(r.id)===String(el.value));const hint=document.getElementById('lap-volume-unit');const outputEl=document.getElementById('lap-output');if(hint)hint.textContent=chosen?'Isi volume dalam satuan '+(chosen.satuanTarget||'sesuai RHK')+'.':'Isi jumlah sesuai satuan target RHK yang dipilih.';if(outputEl)outputEl.value=chosen?(chosen.satuanTarget||chosen.outputPekerjaan||''):'';};
       el.onchange();
     }
+    document.getElementById('lap-tanggal')?.addEventListener('change',()=>populateRhkSelect());
+
     async function handleSaveRhk(e){
       e.preventDefault();const btn=e.submitter||e.target.querySelector('button[type="submit"]');if(btn?.disabled)return;if(btn){btn.disabled=true;btn.textContent='Menyimpan…';}
-      try{const result=await gasCall('saveRhk',{tahun:selectedRhkYear(),uraianHasilKerja:document.getElementById('rhk-uraian').value.trim(),targetBulanan:document.getElementById('rhk-target').value,satuanTarget:document.getElementById('rhk-satuan').value.trim(),waktuPelaksanaan:Array.from(document.querySelectorAll('input[name="rhk-bulan"]:checked')).map(x=>x.value).join(', ')});if(result.rhk)dbRhk=[...(dbRhk||[]),result.rhk];document.getElementById('rhk-uraian').value='';document.getElementById('rhk-target').value='';document.getElementById('rhk-satuan').value='';document.querySelectorAll('input[name="rhk-bulan"]:checked').forEach(x=>x.checked=false);renderRhkPanel();notify('RHK berhasil disimpan dan langsung aktif.');}
+      try{const monthlyMode=Number(selectedRhkYear())>=2027;const waktu=monthlyMode?selectedRhkMonth():Array.from(document.querySelectorAll('input[name="rhk-bulan"]:checked')).map(x=>x.value).join(', ');if(!waktu){notify('Pilih periode RHK.');return;}const result=await gasCall('saveRhk',{tahun:selectedRhkYear(),uraianHasilKerja:document.getElementById('rhk-uraian').value.trim(),targetBulanan:document.getElementById('rhk-target').value,satuanTarget:document.getElementById('rhk-satuan').value.trim(),waktuPelaksanaan:waktu});if(result.rhk)dbRhk=[...(dbRhk||[]),result.rhk];document.getElementById('rhk-uraian').value='';document.getElementById('rhk-target').value='';document.getElementById('rhk-satuan').value='';document.querySelectorAll('input[name="rhk-bulan"]:checked').forEach(x=>x.checked=false);renderRhkPanel();notify('RHK berhasil disimpan dan langsung aktif.');}
       catch(err){notify('RHK gagal disimpan: '+err.message);}finally{if(btn){btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-floppy-disk mr-2"></i>Simpan RHK';}}
     }
     const RHK_MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
