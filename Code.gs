@@ -871,7 +871,7 @@ function getAttendancePolicy_(date, sesi) {
   const start = 8 * 3600;
   const end = day === 5 ? 11 * 3600 + 30 * 60 : 16 * 3600 + 30 * 60;
   if (sesi === 'Masuk') {
-    if (nowSeconds < 7 * 3600) return {allowed:false, message:'Presensi masuk dibuka pukul 07:00 WITA.'};
+    if (nowSeconds < 6 * 3600) return {allowed:false, message:'Presensi masuk dibuka pukul 06:00 WITA.'};
     if (nowSeconds > end) return {allowed:false, message:'Batas presensi masuk hari ini telah lewat.'};
     return {allowed:true, lateBySeconds:Math.max(0, nowSeconds - start)};
   }
